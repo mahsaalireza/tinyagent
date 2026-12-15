@@ -2,6 +2,7 @@ from abc import ABC, abstractmethod
 import operator
 from datetime import datetime
 from zoneinfo import ZoneInfo, available_timezones
+from pathlib import Path
 
 
 # making a dict of city to zone because the input for clock class method\n
@@ -90,15 +91,32 @@ class RecallNotes(Tool):
             return notes
         return "No notes yet."
 
+class FileReader(Tool):
+    def __init__(self, safe_folder):
+        super().__init__("file_reader")
+        self.base = Path(safe_folder).resolve()
+
+    def run(self, tool_input):
+        target = (self.base / tool_input).resolve()
+
+        if not target.is_relative_to(self.base):        
+            raise ValueError(f"Access denied: {tool_input!r}")
+
+        if not target.is_file():                 
+            raise ValueError(f"File not found: {tool_input!r}")
+
+        text = target.read_text(encoding="utf-8")
+
+        return text if text else ("empty file.")
+        
+
+
+
+
+
 
 if __name__ == "__main__":
-    nb = Notebook()
-    save = SaveNote(nb)
-    recall = RecallNotes(nb)
-
-    print(recall.run(""))  # No notes yet.
-    print(save.run("23*47 = 1081"))  # Saved.
-    print(save.run("Tokyo time 21:50"))  # Saved.
-    print(recall.run(""))
-    # 23*47 = 1081
-    # Tokyo time 21:50
+    reader = FileReader("files")
+    print(reader.run("hello.txt"))     # Hello from tinyagent!
+    reader.run("../tools.py")          # ValueError (outside)
+    reader.run("nope.txt")             # ValueError (not found)
