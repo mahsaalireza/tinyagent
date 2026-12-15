@@ -56,8 +56,49 @@ class Clock(Tool):
         raise ValueError("Unknown city!")
 
 
+class Notebook:
+    def __init__(self):
+        self.texts = []
+
+    def add_text(self, text):
+        self.texts.append(text)
+        return self.texts
+
+    def all(self):
+        return self.texts
+
+
+class SaveNote(Tool):
+    def __init__(self, notebook):
+        super().__init__("save_note")
+        self.notebook = notebook
+
+    def run(self, tool_input):
+        self.notebook.add_text(tool_input)
+        return "Saved."
+
+
+class RecallNotes(Tool):
+    def __init__(self, notebook):
+        super().__init__("recall_notes")
+        self.notebook = notebook
+
+    def run(self, tool_input):
+        notes = self.notebook.all()
+        if len(notes) != 0:
+            notes = "\n".join(notes)
+            return notes
+        return "No notes yet."
+
+
 if __name__ == "__main__":
-    clock = Clock()
-    print(clock.run("Tokyo"))
-    print(clock.run("new york"))
-    print(clock.run("Atlantis"))
+    nb = Notebook()
+    save = SaveNote(nb)
+    recall = RecallNotes(nb)
+
+    print(recall.run(""))  # No notes yet.
+    print(save.run("23*47 = 1081"))  # Saved.
+    print(save.run("Tokyo time 21:50"))  # Saved.
+    print(recall.run(""))
+    # 23*47 = 1081
+    # Tokyo time 21:50
